@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplicación con SSO Azure AD</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="css/styles.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-shield-alt me-2"></i>
+                Mi Aplicación
+            </a>
+            <div class="navbar-nav ms-auto">
+                <div id="userInfo" class="d-none">
+                    <span class="navbar-text me-3">
+                        Bienvenido, <span id="userName"></span>
+                    </span>
+                    <button class="btn btn-outline-light btn-sm" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt me-1"></i>
+                        Cerrar Sesión
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="d-flex justify-content-center align-items-center position-fixed w-100 h-100" style="background: rgba(255,255,255,0.9); z-index: 9999;">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Cargando...</span>
+        </div>
+    </div>
+
+    <!-- Login Section -->
+    <section id="loginSection" class="min-vh-100 d-flex align-items-center bg-light">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-6 col-lg-5">
+                    <div class="card shadow-lg border-0">
+                        <div class="card-body p-5">
+                            <div class="text-center mb-4">
+                                <i class="fas fa-shield-alt text-primary" style="font-size: 3rem;"></i>
+                                <h2 class="mt-3 mb-1">Iniciar Sesión</h2>
+                                <p class="text-muted">Accede con tu cuenta de Azure Active Directory</p>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button class="btn btn-primary btn-lg" id="loginBtn">
+                                    <i class="fab fa-microsoft me-2"></i>
+                                    Iniciar Sesión con Microsoft
+                                </button>
+                            </div>
+                            
+                            <div id="errorMessage" class="alert alert-danger mt-3 d-none" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <span id="errorText"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Section -->
+    <section id="dashboardSection" class="d-none">
+        <div class="container-fluid py-4">
+            <div class="row">
+                <!-- Sidebar -->
+                <div class="col-md-3 col-lg-2">
+                    <div class="sidebar bg-light border-end min-vh-100 py-3">
+                        <ul class="nav nav-pills flex-column">
+                            <li class="nav-item">
+                                <a class="nav-link active" href="#dashboard" data-tab="dashboard">
+                                    <i class="fas fa-tachometer-alt me-2"></i>
+                                    Dashboard
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#profile" data-tab="profile">
+                                    <i class="fas fa-user me-2"></i>
+                                    Perfil
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#settings" data-tab="settings">
+                                    <i class="fas fa-cog me-2"></i>
+                                    Configuración
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Main Content -->
+                <div class="col-md-9 col-lg-10">
+                    <!-- Dashboard Tab -->
+                    <div id="dashboard" class="tab-content active">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h1>Dashboard</h1>
+                            <small class="text-muted">Última actualización: <span id="lastUpdate"></span></small>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="card bg-primary text-white">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-users fa-2x"></i>
+                                            <div class="ms-3">
+                                                <h5 class="card-title mb-0">Usuarios</h5>
+                                                <h3 class="mb-0">1,234</h3>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-success text-white">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-chart-line fa-2x"></i>
+                                            <div class="ms-3">
+                                                <h5 class="card-title mb-0">Ventas</h5>
+                                                <h3 class="mb-0">$45,678</h3>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-warning text-white">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-shopping-cart fa-2x"></i>
+                                            <div class="ms-3">
+                                                <h5 class="card-title mb-0">Pedidos</h5>
+                                                <h3 class="mb-0">892</h3>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-info text-white">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-star fa-2x"></i>
+                                            <div class="ms-3">
+                                                <h5 class="card-title mb-0">Rating</h5>
+                                                <h3 class="mb-0">4.8</h3>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5>Actividad Reciente</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="list-group list-group-flush">
+                                            <div class="list-group-item d-flex align-items-center">
+                                                <i class="fas fa-user-plus text-success me-3"></i>
+                                                <div>
+                                                    <h6 class="mb-1">Nuevo usuario registrado</h6>
+                                                    <small class="text-muted">Hace 5 minutos</small>
+                                                </div>
+                                            </div>
+                                            <div class="list-group-item d-flex align-items-center">
+                                                <i class="fas fa-shopping-bag text-primary me-3"></i>
+                                                <div>
+                                                    <h6 class="mb-1">Nueva venta realizada</h6>
+                                                    <small class="text-muted">Hace 15 minutos</small>
+                                                </div>
+                                            </div>
+                                            <div class="list-group-item d-flex align-items-center">
+                                                <i class="fas fa-cog text-warning me-3"></i>
+                                                <div>
+                                                    <h6 class="mb-1">Sistema actualizado</h6>
+                                                    <small class="text-muted">Hace 1 hora</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profile Tab -->
+                    <div id="profile" class="tab-content">
+                        <h1>Perfil de Usuario</h1>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <img id="userPhoto" src="https://via.placeholder.com/150" class="rounded-circle mb-3" width="150" height="150" alt="Foto de perfil">
+                                        <h5 id="profileName">Nombre Usuario</h5>
+                                        <p class="text-muted" id="profileEmail">usuario@empresa.com</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5>Información Personal</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <table class="table table-borderless">
+                                            <tr>
+                                                <td><strong>ID de Usuario:</strong></td>
+                                                <td id="profileId">-</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Departamento:</strong></td>
+                                                <td id="profileDepartment">-</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Puesto:</strong></td>
+                                                <td id="profileJobTitle">-</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Teléfono:</strong></td>
+                                                <td id="profilePhone">-</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Settings Tab -->
+                    <div id="settings" class="tab-content">
+                        <h1>Configuración</h1>
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>Preferencias de la Aplicación</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Tema</label>
+                                            <select class="form-select">
+                                                <option value="light">Claro</option>
+                                                <option value="dark">Oscuro</option>
+                                                <option value="auto">Automático</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Idioma</label>
+                                            <select class="form-select">
+                                                <option value="es">Español</option>
+                                                <option value="en">English</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="notifications">
+                                    <label class="form-check-label" for="notifications">
+                                        Recibir notificaciones por email
+                                    </label>
+                                </div>
+                                <div class="mt-3">
+                                    <button class="btn btn-primary">Guardar Cambios</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- MSAL.js -->
+    <script src="https://alcdn.msauth.net/browser/2.30.0/js/msal-browser.min.js"></script>
+    <!-- Custom JS -->
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
